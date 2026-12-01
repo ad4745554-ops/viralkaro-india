@@ -102,11 +102,11 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
 <script>
 const VK_SUPABASE_URL="https://vhndojmoxtumtoevmgcz.supabase.co";
 const VK_SUPABASE_KEY="sb_publishable_SiJ6HdGxIUSJ2zxHOR7CiQ_JNcDJzzS";
-const vkSupabase=window.supabase.createClient(VK_SUPABASE_URL,VK_SUPABASE_KEY);
+const vkSupabase=window.supabase?.createClient?window.supabase.createClient(VK_SUPABASE_URL,VK_SUPABASE_KEY):null;
 let vkAuthMode="signup";
 let vkSignupPending=false;
 let vkAuthCooldownTimer=null;
-async function requireViralKaroLogin(){try{const {data,error}=await vkSupabase.auth.getSession();if(!error&&data.session)return true;}catch(e){}showAuth("login");const s=document.getElementById("authStatus");if(s)s.textContent="Tools use karne ke liye pehle login karein ya naya account banayein.";return false;}
+async function requireViralKaroLogin(){try{if(vkSupabase){const {data,error}=await vkSupabase.auth.getSession();if(!error&&data.session)return true;}}catch(e){}showAuth("login");const s=document.getElementById("authStatus");if(s)s.textContent=vkSupabase?"Tools use karne ke liye pehle login karein ya naya account banayein.":"Login service load nahi hui. Internet connection check karke page refresh karein.";return false;}
 function showAuth(mode){vkAuthMode=mode||"signup";document.getElementById("authPanel").hidden=false;document.getElementById("accountDashboard").hidden=true;renderAuthMode();document.getElementById("authPanel").scrollIntoView({behavior:"smooth",block:"center"});}
 function hideAuth(){document.getElementById("authPanel").hidden=true;}
 function switchAuthMode(){vkAuthMode=vkAuthMode==="signup"?"login":"signup";renderAuthMode();}
@@ -119,7 +119,7 @@ async function submitAuth(){
  if(password.length<8){status.textContent="Use a password with at least 8 characters.";return;}
  btn.disabled=true;status.textContent="Connecting securely…";
  try{
-  if(!window.supabase?.createClient)throw new Error("Secure login library did not load. Refresh the page and try again.");
+  if(!vkSupabase)throw new Error("Secure login library did not load. Internet connection check karke page refresh karein.");
   let result;
   if(vkAuthMode==="signup"){
    result=await vkSupabase.auth.signUp({email,password,options:{data:{display_name:name||email.split("@")[0]},emailRedirectTo:VK_SITE_URL}});
@@ -147,6 +147,7 @@ async function submitAuth(){
  }finally{if(!vkSignupPending)btn.disabled=false;}
 }
 async function resendSignupConfirmation(){
+ if(!vkSupabase){document.getElementById("authStatus").textContent="Login service load nahi hui. Page refresh karein.";return;}
  const email=document.getElementById("authEmail").value.trim().toLowerCase(),status=document.getElementById("authStatus"),btn=document.getElementById("resendConfirm");
  if(!email){status.textContent="Enter your email address first.";return;}
  btn.disabled=true;status.textContent="Sending confirmation email…";
@@ -158,9 +159,9 @@ async function resendSignupConfirmation(){
  }catch(e){status.textContent=e.message||"Could not resend confirmation. Please wait and try again.";}
  finally{btn.disabled=false;}
 }
-async function refreshViralKaroAuth(){const {data}=await vkSupabase.auth.getSession();const user=data.session?.user;document.getElementById("accountBtn").hidden=!!user;document.getElementById("dashboardBtn").hidden=!user;document.getElementById("logoutBtn").hidden=!user;if(user){const display=user.user_metadata?.display_name||user.email||"Creator";document.getElementById("accountWelcome").textContent="Welcome, "+display+"! You are signed in.";}}
-async function openDashboard(){const {data}=await vkSupabase.auth.getSession();if(!data.session){showAuth("login");return;}location.href="account.html";}
-async function logoutViralKaro(){await vkSupabase.auth.signOut();document.getElementById("accountDashboard").hidden=true;await refreshViralKaroAuth();}
+async function refreshViralKaroAuth(){if(!vkSupabase){document.getElementById("accountBtn").hidden=false;document.getElementById("dashboardBtn").hidden=true;document.getElementById("logoutBtn").hidden=true;return;}const {data}=await vkSupabase.auth.getSession();const user=data.session?.user;document.getElementById("accountBtn").hidden=!!user;document.getElementById("dashboardBtn").hidden=!user;document.getElementById("logoutBtn").hidden=!user;if(user){const display=user.user_metadata?.display_name||user.email||"Creator";document.getElementById("accountWelcome").textContent="Welcome, "+display+"! You are signed in.";}}
+async function openDashboard(){if(!vkSupabase){showAuth("login");document.getElementById("authStatus").textContent="Login service load nahi hui. Page refresh karein.";return;}const {data}=await vkSupabase.auth.getSession();if(!data.session){showAuth("login");return;}location.href="account.html";}
+async function logoutViralKaro(){if(!vkSupabase)return;await vkSupabase.auth.signOut();document.getElementById("accountDashboard").hidden=true;await refreshViralKaroAuth();}
 const titles={hooks:['🎯 Viral Hook Ideas','Video ke opening lines.'],calendar:['📅 7-Day Content Plan','Ek hafte ka content schedule.'],youtube:['▶️ YouTube Description','Video description aur CTA.'],faq:['❓ FAQ Maker','Customer ke sawal aur jawab.'],listing:['📦 Product Listing','Online store ke liye product details.'],story:['📖 Story Sequence','5-frame social story.'],thumbnail:['🖼️ Thumbnail Text','Short thumbnail text options.'],replyreview:['⭐ Review Reply','Customer review ka jawab.'],googlepost:['📍 Google Business Post','Google Business Profile ke liye local update aur offer post.'],whatsappcatalog:['🛒 WhatsApp Catalog','WhatsApp par product details share karne ke liye listing.'],followup:['🔁 Customer Follow-up','Enquiry ya purchase ke baad respectful follow-up.'],reviewrequest:['🙏 Review Request','Customer se honest review maangne ka message.'],localseo:['🧭 Local SEO Helper','Apne area ke liye search phrases aur profile checklist.'],adpack:['📣 Ad Copy Pack','Ek offer ke liye teen alag ad versions.'],offer:['🏷️ Offer Maker','Sale aur discount ka message.'],reply:['💝 Customer Reply','Customer ko polite jawab.'],title:['📹 YouTube Title','Video title aur description.'],description:['📝 Business Description','Dukaan ya service ka intro.'],festival:['🎉 Festival Post','Tyohar ki greeting aur post.'],caption:['✍️ Caption Maker','Social media ke liye engaging caption.'],reel:['🎬 Reel Script Maker','Short video ka hook, scenes aur CTA.'],hashtags:['#️⃣ Hashtag Generator','Apne topic ke liye hashtag suggestions.'],product:['🛍️ Product Ad Writer','Product ko clearly aur attractively present karo.'],business:['💡 Business Name Ideas','Naye brand ke naam aur tagline ideas.'],status:['💬 WhatsApp Status','Short status aur promotional lines.'],bio:['👤 Bio Generator','Profile ke liye short aur clear bio.'],poster:['🎨 Poster Maker','Poster ka text likho aur PNG download karo.'],ideas:['🔥 Content Ideas','Apne niche ke liye post aur reel ideas.']};
 let current='caption';
 const uiText={
@@ -274,7 +275,7 @@ async function downloadPoster(){if(!await requireViralKaroLogin())return;const a
 document.getElementById('year').textContent=new Date().getFullYear();
 applyLanguage();
 refreshViralKaroAuth();
-vkSupabase.auth.onAuthStateChange(()=>refreshViralKaroAuth());
+if(vkSupabase)vkSupabase.auth.onAuthStateChange(()=>refreshViralKaroAuth());
 if(new URLSearchParams(location.search).get("auth")==="required")showAuth("login");
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
