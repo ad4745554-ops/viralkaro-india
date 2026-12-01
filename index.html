@@ -191,6 +191,7 @@ document.getElementById('year').textContent=new Date().getFullYear();
 applyLanguage();
 refreshViralKaroAuth();
 vkSupabase.auth.onAuthStateChange(()=>refreshViralKaroAuth());
+if(new URLSearchParams(location.search).get("auth")==="required")showAuth("login");
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
 </body></html>
