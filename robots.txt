@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ad4745554-ops.github.io/viralkaro-india/sitemap.xml
