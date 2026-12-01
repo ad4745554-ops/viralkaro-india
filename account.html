@@ -8,6 +8,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#171a2e;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}.card{width:min(100%,520px);background:#fff;border:1px solid #e0e4f0;border-radius:22px;padding:28px;box-shadow:0 12px 40px #17204a12}h1{margin:0 0 8px}.muted{color:#626984}.btn{border:0;border-radius:12px;padding:12px 17px;font-weight:800;color:white;background:linear-gradient(100deg,#ff4f9a,#805fff);cursor:pointer}.secondary{background:#eef0f8;color:#303650;margin-left:8px}.status{color:#5739ad;min-height:24px;font-size:14px}.field{margin:16px 0}.field label{display:block;font-weight:700;margin-bottom:6px}.field input{width:100%;padding:12px;border:1px solid #dce1ee;border-radius:11px;background:#f8f9fd;color:#20243a}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <main class="card">
@@ -19,8 +20,9 @@
 <button class="btn secondary" id="logout" hidden onclick="logout()">Logout</button>
 </main>
 <script>
-const client=window.supabase.createClient("https://vhndojmoxtumtoevmgcz.supabase.co","sb_publishable_SiJ6HdGxIUSJ2zxHOR7CiQ_JNcDJzzS");
+const client=window.supabase?.createClient?window.supabase.createClient("https://vhndojmoxtumtoevmgcz.supabase.co","sb_publishable_SiJ6HdGxIUSJ2zxHOR7CiQ_JNcDJzzS"):null;
 async function guard(){
+ if(!client){document.getElementById("status").textContent="Secure login library did not load. Refresh this page and try again.";return;}
  const {data,error}=await client.auth.getSession();
  if(error||!data.session){location.replace("./?auth=required");return;}
  const user=data.session.user;
@@ -31,9 +33,9 @@ async function guard(){
  document.getElementById("displayName").value=profile?.display_name||user.user_metadata?.display_name||"";
  document.getElementById("logout").hidden=false;
 }
-async function saveProfile(){const {data}=await client.auth.getSession();if(!data.session){location.replace("./?auth=required");return;}const display_name=document.getElementById("displayName").value.trim();if(!display_name){document.getElementById("status").textContent="Please enter your name.";return;}const button=document.getElementById("saveProfile");button.disabled=true;document.getElementById("status").textContent="Saving…";const {error}=await client.from("profiles").update({display_name,updated_at:new Date().toISOString()}).eq("id",data.session.user.id);button.disabled=false;document.getElementById("status").textContent=error?("Could not save: "+error.message):"Profile saved successfully.";}
+async function saveProfile(){if(!client){document.getElementById("status").textContent="Secure login library did not load. Refresh this page and try again.";return;}const {data}=await client.auth.getSession();if(!data.session){location.replace("./?auth=required");return;}const display_name=document.getElementById("displayName").value.trim();if(!display_name){document.getElementById("status").textContent="Please enter your name.";return;}const button=document.getElementById("saveProfile");button.disabled=true;document.getElementById("status").textContent="Saving…";const {error}=await client.from("profiles").update({display_name,updated_at:new Date().toISOString()}).eq("id",data.session.user.id);button.disabled=false;document.getElementById("status").textContent=error?("Could not save: "+error.message):"Profile saved successfully.";}
 async function logout(){await client.auth.signOut();location.replace("./");}
-client.auth.onAuthStateChange((_event,session)=>{if(!session)location.replace("./?auth=required");else guard();});
+if(client)client.auth.onAuthStateChange((_event,session)=>{if(!session)location.replace("./?auth=required");});
 guard();
 </script>
 </body></html>
