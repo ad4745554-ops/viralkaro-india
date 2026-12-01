@@ -203,7 +203,7 @@ function applyLanguage(){
  };
  const a=authCopy[lang]||authCopy.Hinglish;
  const put=(id,value)=>{const el=document.getElementById(id);if(el&&value!==undefined)el.textContent=value};
- put('accountBtn',a[0]);put('dashboardBtn',a[1]);put('logoutBtn',a[2]);put('authHeading',a[3]);put('authIntro',a[4]);put('authSubmit',vkAuthMode==='signup'?a[11]:(lang==='Hindi'?'लॉगिन':lang==='English'?'Login':lang==='Hinglish'?'Login':a[0]));put('authSwitch',a[12]);put('resendConfirm',a[13]);put('authHelp',a[14]);
+ put('accountBtn',a[0]);put('dashboardBtn',a[1]);put('logoutBtn',a[2]);put('authHeading',vkAuthMode==='signup'?a[3]:(lang==='Hindi'?'वापसी पर स्वागत है':lang==='English'?'Welcome back':'Login'));put('authIntro',vkAuthMode==='signup'?a[4]:(lang==='Hindi'?'अपने खाते में लॉगिन करें और टूल इस्तेमाल करें।':lang==='English'?'Sign in to access your account and creator tools.':'Apne account mein login karein aur tools use karein.'));put('authSubmit',vkAuthMode==='signup'?a[11]:(lang==='Hindi'?'लॉगिन':lang==='English'?'Login':'Login'));put('authSwitch',vkAuthMode==='signup'?a[12]:(lang==='Hindi'?'नया खाता बनाएँ':lang==='English'?'Create a new account':'Naya account banayein'));put('resendConfirm',a[13]);put('authHelp',a[14]);
  const labels=document.querySelectorAll('#authPanel .field label');if(labels[0])labels[0].textContent=a[5];if(labels[1])labels[1].textContent=a[6];if(labels[2])labels[2].textContent=a[7];
  const name=document.getElementById('authName'),email=document.getElementById('authEmail'),password=document.getElementById('authPassword');if(name)name.placeholder=a[8];if(email)email.placeholder=a[9];if(password)password.placeholder=a[10];
  const close=document.querySelector('#authPanel button[onclick="hideAuth()"]');if(close)close.textContent=a[15];
