@@ -104,11 +104,13 @@ const VK_SUPABASE_URL="https://vhndojmoxtumtoevmgcz.supabase.co";
 const VK_SUPABASE_KEY="sb_publishable_SiJ6HdGxIUSJ2zxHOR7CiQ_JNcDJzzS";
 const vkSupabase=window.supabase.createClient(VK_SUPABASE_URL,VK_SUPABASE_KEY);
 let vkAuthMode="signup";
+let vkSignupPending=false;
+let vkAuthCooldownTimer=null;
 async function requireViralKaroLogin(){try{const {data,error}=await vkSupabase.auth.getSession();if(!error&&data.session)return true;}catch(e){}showAuth("login");const s=document.getElementById("authStatus");if(s)s.textContent="Tools use karne ke liye pehle login karein ya naya account banayein.";return false;}
 function showAuth(mode){vkAuthMode=mode||"signup";document.getElementById("authPanel").hidden=false;document.getElementById("accountDashboard").hidden=true;renderAuthMode();document.getElementById("authPanel").scrollIntoView({behavior:"smooth",block:"center"});}
 function hideAuth(){document.getElementById("authPanel").hidden=true;}
 function switchAuthMode(){vkAuthMode=vkAuthMode==="signup"?"login":"signup";renderAuthMode();}
-function renderAuthMode(){const s=vkAuthMode==="signup";document.getElementById("authHeading").textContent=s?"Create your free account":"Welcome back";document.getElementById("authIntro").textContent=s?"Create a free account to unlock all creator tools. Login is required before using any tool.":"Sign in to unlock your creator tools and private dashboard.";document.getElementById("nameField").hidden=!s;document.getElementById("authPassword").autocomplete=s?"new-password":"current-password";document.getElementById("authPassword").value="";document.getElementById("authSubmit").textContent=s?"Create account":"Login";document.getElementById("authSwitch").textContent=s?"I already have an account":"Create a new account";document.getElementById("authStatus").textContent="";document.getElementById("resendConfirm").hidden=true;}
+function renderAuthMode(){const s=vkAuthMode==="signup";vkSignupPending=false;document.getElementById("authHeading").textContent=s?"Create your free account":"Welcome back";document.getElementById("authIntro").textContent=s?"Create a free account to unlock all creator tools. Login is required before using any tool.":"Sign in to unlock your creator tools and private dashboard.";document.getElementById("nameField").hidden=!s;document.getElementById("authPassword").autocomplete=s?"new-password":"current-password";document.getElementById("authPassword").value="";document.getElementById("authSubmit").disabled=false;document.getElementById("authSubmit").textContent=s?"Create account":"Login";document.getElementById("authSwitch").textContent=s?"I already have an account":"Create a new account";document.getElementById("authStatus").textContent="";document.getElementById("resendConfirm").hidden=true;if(typeof applyLanguage==="function")applyLanguage();}
 const VK_SITE_URL="https://ad4745554-ops.github.io/viralkaro-india/";
 async function submitAuth(){
  const email=document.getElementById("authEmail").value.trim().toLowerCase(),password=document.getElementById("authPassword").value,name=document.getElementById("authName").value.trim(),status=document.getElementById("authStatus"),btn=document.getElementById("authSubmit"),resend=document.getElementById("resendConfirm");
@@ -124,7 +126,8 @@ async function submitAuth(){
    if(result.error)throw result.error;
    if(!result.data.session){
     const noIdentity=Array.isArray(result.data.user?.identities)&&result.data.user.identities.length===0;
-    status.textContent=noIdentity?"This email may already have an account. Try Login, or resend the confirmation email below.":"Account request received. Confirm the email from your inbox or spam folder, then log in.";
+    vkSignupPending=true;btn.disabled=true;
+    status.textContent=noIdentity?"This email already has a pending account. Switch to Login after confirming it, or resend the confirmation email below.":"Account created, but email confirmation is still required by Supabase. Confirm it once, then log in.";
     resend.hidden=false;return;
    }
   }else{
@@ -139,8 +142,9 @@ async function submitAuth(){
   await refreshViralKaroAuth();hideAuth();await openDashboard();
  }catch(e){
   const raw=String(e?.message||"");
-  status.textContent=/rate limit/i.test(raw)?"Too many attempts. Please wait a little and try again.":/invalid login credentials/i.test(raw)?"Email or password is incorrect.":raw||"Could not complete signup/login. Please try again.";
- }finally{btn.disabled=false;}
+  if(/rate limit|over_email_send_rate_limit/i.test(raw)){status.textContent="Supabase has temporarily limited confirmation emails because of repeated attempts. Stop retrying for now; wait before requesting another email. No SMS or payment is involved.";if(vkAuthMode==="signup"){vkSignupPending=true;btn.disabled=true;}}
+  else status.textContent=/invalid login credentials/i.test(raw)?"Email or password is incorrect.":raw||"Could not complete signup/login. Please try again.";
+ }finally{if(!vkSignupPending)btn.disabled=false;}
 }
 async function resendSignupConfirmation(){
  const email=document.getElementById("authEmail").value.trim().toLowerCase(),status=document.getElementById("authStatus"),btn=document.getElementById("resendConfirm");
@@ -149,7 +153,8 @@ async function resendSignupConfirmation(){
  try{
   const {error}=await vkSupabase.auth.resend({type:"signup",email,options:{emailRedirectTo:VK_SITE_URL}});
   if(error)throw error;
-  status.textContent="If this email has a pending signup, a new confirmation link has been sent. Check inbox and spam.";
+  status.textContent="If this email has a pending signup, a new confirmation link has been sent. Check inbox and spam. Do not request repeatedly.";
+  btn.disabled=true;let wait=60;const original=btn.textContent;btn.textContent="Wait "+wait+"s";if(vkAuthCooldownTimer)clearInterval(vkAuthCooldownTimer);vkAuthCooldownTimer=setInterval(()=>{wait--;if(wait<=0){clearInterval(vkAuthCooldownTimer);vkAuthCooldownTimer=null;btn.disabled=false;btn.textContent=original;}else btn.textContent="Wait "+wait+"s";},1000);
  }catch(e){status.textContent=e.message||"Could not resend confirmation. Please wait and try again.";}
  finally{btn.disabled=false;}
 }
