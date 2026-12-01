@@ -31,7 +31,8 @@ async function guard(){
  document.getElementById("displayName").value=profile?.display_name||user.user_metadata?.display_name||"";
  document.getElementById("logout").hidden=false;
 }
-async function saveProfile(){const {data}=await client.auth.getSession();if(!data.session){location.replace("./?auth=required");return;}const display_name=document.getElementById("displayName").value.trim();if(!display_name){document.getElementById("status").textContent="Please enter your name.";return;}const button=document.getElementById("saveProfile");button.disabled=true;document.getElementById("status").textContent="Saving…";const {error}=await client.from("profiles").update({display_name,updated_at:new Date().toISOString()}).eq("id",data.session.user.id);button.disabled=false;document.getElementById("status").textContent=error?("Could not save: "+error.message):"Profile saved successfully.";}\nasync function logout(){await client.auth.signOut();location.replace("./");}
+async function saveProfile(){const {data}=await client.auth.getSession();if(!data.session){location.replace("./?auth=required");return;}const display_name=document.getElementById("displayName").value.trim();if(!display_name){document.getElementById("status").textContent="Please enter your name.";return;}const button=document.getElementById("saveProfile");button.disabled=true;document.getElementById("status").textContent="Saving…";const {error}=await client.from("profiles").update({display_name,updated_at:new Date().toISOString()}).eq("id",data.session.user.id);button.disabled=false;document.getElementById("status").textContent=error?("Could not save: "+error.message):"Profile saved successfully.";}
+async function logout(){await client.auth.signOut();location.replace("./");}
 client.auth.onAuthStateChange((_event,session)=>{if(!session)location.replace("./?auth=required");else guard();});
 guard();
 </script>
