@@ -24,7 +24,7 @@ const client=window.supabase?.createClient?window.supabase.createClient("https:/
 async function guard(){
  if(!client){document.getElementById("status").textContent="Secure login library did not load. Refresh this page and try again.";return;}
  const {data,error}=await client.auth.getSession();
- if(error||!data.session){location.replace("./?auth=required");return;}
+ if(error||!data.session){location.replace("https://ad4745554-ops.github.io/viralkaro-india/?auth=required");return;}
  const user=data.session.user;
  const {data:profile,error:profileError}=await client.from("profiles").select("display_name").eq("id",user.id).maybeSingle();
  if(profileError){document.getElementById("status").textContent="Could not load your profile: "+profileError.message;return;}
@@ -33,9 +33,9 @@ async function guard(){
  document.getElementById("displayName").value=profile?.display_name||user.user_metadata?.display_name||"";
  document.getElementById("logout").hidden=false;
 }
-async function saveProfile(){if(!client){document.getElementById("status").textContent="Secure login library did not load. Refresh this page and try again.";return;}const {data}=await client.auth.getSession();if(!data.session){location.replace("./?auth=required");return;}const display_name=document.getElementById("displayName").value.trim();if(!display_name){document.getElementById("status").textContent="Please enter your name.";return;}const button=document.getElementById("saveProfile");button.disabled=true;document.getElementById("status").textContent="Saving…";const {error}=await client.from("profiles").update({display_name,updated_at:new Date().toISOString()}).eq("id",data.session.user.id);button.disabled=false;document.getElementById("status").textContent=error?("Could not save: "+error.message):"Profile saved successfully.";}
-async function logout(){await client.auth.signOut();location.replace("./");}
-if(client)client.auth.onAuthStateChange((_event,session)=>{if(!session)location.replace("./?auth=required");});
+async function saveProfile(){if(!client){document.getElementById("status").textContent="Secure login library did not load. Refresh this page and try again.";return;}const {data}=await client.auth.getSession();if(!data.session){location.replace("https://ad4745554-ops.github.io/viralkaro-india/?auth=required");return;}const display_name=document.getElementById("displayName").value.trim();if(!display_name){document.getElementById("status").textContent="Please enter your name.";return;}const button=document.getElementById("saveProfile");button.disabled=true;document.getElementById("status").textContent="Saving…";const {error}=await client.from("profiles").update({display_name,updated_at:new Date().toISOString()}).eq("id",data.session.user.id);button.disabled=false;document.getElementById("status").textContent=error?("Could not save: "+error.message):"Profile saved successfully.";}
+async function logout(){await client.auth.signOut();location.replace("https://ad4745554-ops.github.io/viralkaro-india/");}
+if(client)client.auth.onAuthStateChange((_event,session)=>{if(!session)location.replace("https://ad4745554-ops.github.io/viralkaro-india/?auth=required");});
 guard();
 </script>
 </body></html>
